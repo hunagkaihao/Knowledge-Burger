@@ -287,6 +287,87 @@ server {
 
 这样，当浏览器请求 `/pda-api/login` 时，Nginx 会自动把它转给 `192.168.68.6:8022/login`，完美解决了跨域问题。
 
+# nginx 转服务
+
+### **用 NSSM 把 Nginx 注册为服务**
+
+1. 下载 NSSM，解压后把 `win64/nssm.exe` 放到 Nginx 目录，比如：
+   `E:\nginx-1.24.0\nssm.exe`
+
+2. 以**管理员身份**打开 CMD，执行：
+
+   ```
+   E:
+   cd E:\nginx-1.24.0
+   nssm install Nginx
+   ```
+
+3. 在弹出的窗口里填：
+
+表格
+
+| 项目              | 填写内容                    |
+| :---------------- | :-------------------------- |
+| Path              | `E:\nginx-1.24.0\nginx.exe` |
+| Startup directory | `E:\nginx-1.24.0`           |
+| Arguments         | 留空                        |
+
+1. 点击 **Install service**。
+
+2. 启动服务：
+
+   ```
+   net start nginx
+   ```
+
+3. 设置开机自启：
+
+   ```
+   sc config nginx start= auto
+   ```
+
+之后就可以在 `services.msc` 里管理它，用：
+
+```
+net start nginx
+net stop nginx
+```
+
+### **重要：防止服务启动卡住**
+
+如果服务启动后一直卡在“正在启动”，需要在 `nginx.conf` 最前面加两行：
+
+```
+daemon off;
+master_process off;
+```
+
+然后再重新安装服务。
+
+### **改配置后怎么生效**
+
+注册成服务后，修改 `nginx.conf` 仍然可以这样重载：
+
+```
+E:\nginx-1.24.0\nginx.exe -s reload
+```
+
+如果提示权限不足，就用管理员 CMD 执行。
+
+# NSSM 指令
+
+```powershell
+& 'C:\TUTAecs\nssm.exe' get tutascan Application
+& 'C:\TUTAecs\nssm.exe' get tutascan AppDirectory
+& 'C:\TUTAecs\nssm.exe' get tutascan AppParameters
+```
+
+`Application`NSSM 实际启动的程序;
+
+`AppDirectory`程序工作目录;
+
+`AppParameters`启动参数，可能包含实际运行的 DLL 路径
+
 # 问题
 
 1. 替换文件后还是网页还是旧页面

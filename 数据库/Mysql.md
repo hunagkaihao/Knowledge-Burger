@@ -1,19 +1,3 @@
-
-
-# 语法
-
-## TRUNCATE TABLE
-
-含义：删除所有数据，自动把增主键的计数器重置为1。
-
-```mysql
-TRUNCATE TABLE 你的表名;
-```
-
-
-
-
-
 # 安装
 
 打开官网后，选择 **MySQL Community Server**，进入下载页面；
@@ -70,6 +54,103 @@ EXIT;
 ```
 
 ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\exit.png)
+
+# 概念（基础篇）
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\MySQL流程.png)
+
+## 第一步：连接器
+
+- 与客户端进行三次握手建立连接；（MySQL是基于TCP协议进行传输的）
+- 检验客户端的用户名和密码，如果用户名或密码不正确，则会报错；
+- 如果用户名和密码都正确，会读取该用户权限，后面的权限逻辑判断都基于此时读取到的权限；
+
+```bash
+# 连接命令
+# -h 指定 MySQL 服务器的 IP 地址，如果是连接本地的 MySQL 服务，可以不用这个参数
+# -u 指定用户名，管理员角色名为 root
+# -p 指定密码，如果命令行中不填写密码，就需要在交互对话里输入密码
+mysql -h$ip -u$user -p
+
+# 示例
+mysql -u root -p
+```
+
+```bash
+# 查询 MySQL 服务被多少客户端连接
+mysql> show processlist;
+```
+
+```bash
+# 查看空闲时间
+mysql> show variables like 'wait_timeout';
+```
+
+```bash
+# 手动断开空闲进程
+mysql> kill connection + id;
+```
+
+```bash
+# 查询 MySQL 最大连接数
+mysql> show variables like 'max_connections';
+```
+
+注意：长连接可能会造成内存增多，因为 MySQL 在执行查询过程中临时使用内存管理连接对象，这些连接对象资源只有在连接断开时才会释放。如果长连接累计很多，将导致 MySQL 服务占用内存太大，有可能会被系统强制杀掉，这样会发生 MySQL 服务异常重启的现象。
+
+**解决办法**：
+
+1. 定期断开长连接。
+2. 客户端重置连接。MySQL 5.7 版本实现了 `mysql_reset_connection()`函数的接口。该过程不需要重连和重新做权限验证，但是会将连接恢复到刚刚创建完时的状态。
+
+## 第二步：查询缓存
+
+连接器的工作完成后，客户端就可以向 MySQL 语句了，MySQL 服务收到 SQL 语句后，就会解析出 SQL 语句的第一个字段，看看是什么类型的语句。
+如果 SQL 是查询语句（select 语句），MySQL 就会先去查询缓存（Query Cache）里查找缓存数据，看看之前有没有执行过这一条命令，这个查询缓存是以 key-value 形式保存在内存中的，key 为 SQL 查询语句，value 为 SQL 语句查询的结果。
+如果查询的语句命中查询缓存，那么就会直接返回 value 给客户端。如果查询的语句没有命中查询缓存中，那么就要往下继续执行，等执行完后，查询的结果就会被存入查询缓存中。
+注意：一个表有更新操作，那么这个表的查询缓存就会被情况。因此 MySQL 8.0 版本直接将查询缓存删掉了。
+
+## 第三步：解析器
+
+**词法分析**
+
+MySQL 会根据你输入的字符串识别出关键字出来。例如，SQL 语句 `select username from userinfo`,在分析之后会得到 4 个 Token，其中有 2 个 Keyword，分别为 `select` 和 `from`。
+
+| 关键字 | 非关键字 | 关键字 | 非关键字 |
+| ------ | -------- | ------ | -------- |
+| select | username | from   | userinfo |
+
+**语法分析**
+
+根据词法分析的结果，语法解析器会根据语法规则，判断你输入的这个 SQL 语句是否满足 MySQL 语法，如果没问题就会构建出 SQL 语法树，这样方便后面模块获取 SQL 类型、表名、字段名、where条件等等。
+
+如果我们输入的 SQL 语句语法不对，就会在解析器这个阶段报错。
+
+## 第四步：执行SQL
+
+### 预处理器
+
+### 优化器
+
+### 执行器
+
+
+
+
+
+
+
+
+
+# 语法
+
+## TRUNCATE TABLE
+
+含义：删除所有数据，自动把增主键的计数器重置为1。
+
+```mysql
+TRUNCATE TABLE 你的表名;
+```
 
 
 
