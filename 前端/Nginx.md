@@ -240,6 +240,8 @@ Nginx 是目前最流行、最轻量级的静态资源服务器，非常适合�
    - 双击 Nginx 目录下的 `nginx.exe`。
    - 或者在命令行输入 `start nginx`。
    - 打开浏览器访问 `http://localhost`（或者是你服务器的 IP 地址），你应该就能看到你的网页了。
+   
+   注意：如果报500，则将目录`\`替换为 /。
 
 # 更新nginx配置后重新加载
 
@@ -388,3 +390,12 @@ E:\nginx-1.24.0\nginx.exe -s reload
 
       ![](D:\Project\Knowledge-Burger\Picture\前端\Nginx\设置出入规则.png)
 
+2. 无法运行NSSM程序
+
+   ![](D:\Project\Knowledge-Burger\Picture\数据库\Redis\nssm安装被阻止.png)
+
+1. 打开 **Windows 安全中心** → **设备安全性**
+2. 点击 **内核隔离详细信息**
+3. 把 **内存完整性** 开关 **关闭**
+4. **重启电脑**（必须重启才生效）
+5. 重启后重新执行 `nssm install redis`

@@ -1,60 +1,3 @@
-# 安装
-
-打开官网后，选择 **MySQL Community Server**，进入下载页面；
-https://dev.mysql.com/downloads/mysql/
-
-![mysql下载1](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\mysql下载1.png)
-
-![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\mysql下载.png)
-
-
-
-查看 mysql 是否安装成功（建议用管理员身份运行）
-
-```mysql
-mysql --version
-```
-
-![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\version.png)
-
-安装 mysql
-
-```mysql
-mysqld --install
-```
-
-![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\install.png)
-
-启动服务
-
-```mysql
-net start mysql
-```
-
-![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\start.png)
-
-登录验证
-
-```mysql
-mysql -u root -p
-```
-
-![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\登录验证.png)
-
-创建一个数据库（数据库名根据项目不同命名）
-
-```mysql
-CREATE DATABASE chenghuiecs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-退出 MySQL
-
-```mysql
-EXIT;
-```
-
-![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\exit.png)
-
 # 概念（基础篇）
 
 ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\MySQL流程.png)
@@ -152,19 +95,142 @@ MySQL 会根据你输入的字符串识别出关键字出来。例如，SQL 语�
 TRUNCATE TABLE 你的表名;
 ```
 
+**id顺序重排**
+
+```mysql
+SET SQL_SAFE_UPDATES = 0;
+
+UPDATE 你的表名 t
+JOIN (
+    SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) AS NewId
+    FROM 你的表名
+) x ON t.Id = x.Id
+SET t.Id = x.NewId;
+```
+
+## 表中某一字段整体变更
+
+```mysql
+UPDATE 数据库名.表名 SET RunStatus = 'Enable';
+```
+
+# 安装
+
+打开官网后，选择 **MySQL Community Server**，进入下载页面；
+https://dev.mysql.com/downloads/mysql/
+
+![mysql下载1](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\mysql下载1.png)
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\mysql下载.png)
+
+查看 mysql 是否安装成功（建议用管理员身份运行）
+
+```mysql
+mysql --version
+```
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\version.png)
+
+安装 mysql
+
+```mysql
+mysqld --install
+```
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\install.png)
+
+启动服务
+
+```mysql
+net start mysql
+```
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\start.png)
+
+登录验证
+
+```mysql
+mysql -u root -p
+```
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\登录验证.png)
+
+创建一个数据库（数据库名根据项目不同命名）
+
+```mysql
+CREATE DATABASE chenghuiecs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+退出 MySQL
+
+```mysql
+EXIT;
+```
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\exit.png)
 
 
 
+# 配置调整
+
+## **调整 MySQL 配置：增加最大连接数**
+
+检查 MySQL 服务端的连接数限制。
+
+- 打开 MySQL 配置文件（Windows 下为 `my.ini`），在 `[mysqld]` 节点下检查或添加 `max_connections` 参数。默认值通常为 151，对于高并发调度系统可能不够。
+- 建议将其调大，例如设置为 500 或 1000，然后重启 MySQL 服务。
+
+注意：若目录下无**my.ini**文件，则在对应目录（如：~\MySQL Server 8.4）新建文件。文件内容如下：
+
+```ini
+[mysqld]
+# 安装目录
+basedir = D:/MySQL/MySQL Server 8.4
+# 数据目录（已存在的 data 文件夹）
+datadir = D:/MySQL/MySQL Server 8.4/data
+# 端口
+port = 3306
+# 字符集
+character-set-server = utf8mb4
+collation-server = utf8mb4_general_ci
+# 默认存储引擎
+default-storage-engine = INNODB
+# 最大连接数
+max_connections = 200
+
+[client]
+port = 3306
+default-character-set = utf8mb4
+```
+
+
+## **调整 Windows 注册表：扩大动态端口范围**
+
+Windows 系统默认分配的动态端口数量有限，高并发下容易耗尽。可以通过修改注册表来扩大可用端口范围：
+
+1. 按下 `Win + R`，输入 `regedit` 打开注册表编辑器。
+2. 导航到路径：`HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`。
+3. 在右侧空白处，新建一个 `DWORD (32位) 值`，命名为 `MaxUserPort`，将其值设置为 `65534`（十进制）。
+4. 修改完成后，**重启计算机**使配置生效。
+
+## **调整 Windows 注册表：缩短 TIME_WAIT 时间**
+
+当数据库连接关闭后，系统会将其保留在 `TIME_WAIT` 状态一段时间（默认 240 秒），在此期间该端口不能被重用。缩短这个时间可以加快端口回收：
+
+1. 同样在注册表路径 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters` 下。
+2. 新建一个 `DWORD (32位) 值`，命名为 `TcpTimedWaitDelay`。
+3. 将其值设置为 `30`（十进制，表示 30 秒，最小建议值为 30）。
+4. 修改完成后，同样需要**重启计算机**生效。
 
 # 问题
 
-1. **mysql 不是内部或外部命令**
+## 1. **mysql 不是内部或外部命令**
 
    ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\mysql不是内部命令.png)
 
 ​	添加环境变量![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\系统变量.png)
 
-2. **MySQL 服务启动失败**
+## 2. **MySQL 服务启动失败**
 
    ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\start fail.png)
 
@@ -176,36 +242,28 @@ mysqld --initialize-insecure
 
 ​	安装 MySql 目录（如 `cd "C:\Program Files\MySQL\MySQL Server 8.0\bin"`）下会出现一个 data 文件
 
-3. **Unable to connect to any of the specified MySQL hosts，10055**
+## 3. **Unable to connect to any of the specified MySQL hosts，10055**
 
-### **调整 MySQL 配置：增加最大连接数**
+## 4. **MySql服务无法正常启动**
 
-检查 MySQL 服务端的连接数限制。
+   ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\服务启动后被停止.png)
 
-- 打开 MySQL 配置文件（Windows 下为 `my.ini`），在 `[mysqld]` 节点下检查或添加 `max_connections` 参数。默认值通常为 151，对于高并发调度系统可能不够。
-- 建议将其调大，例如设置为 500 或 1000，然后重启 MySQL 服务。
+   原因是`my.ini`文件配置内容错误。
 
-### **调整 Windows 注册表：扩大动态端口范围**
+   将安装目录下 `my.ini` 里的 `default_authentication_plugin=mysql_native_password` 注释掉。
 
-Windows 系统默认分配的动态端口数量有限，高并发下容易耗尽。可以通过修改注册表来扩大可用端口范围：
+   保存后，在当前 PowerShell 执行下面两行。
 
-1. 按下 `Win + R`，输入 `regedit` 打开注册表编辑器。
-2. 导航到路径：`HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`。
-3. 在右侧空白处，新建一个 `DWORD (32位) 值`，命名为 `MaxUserPort`，将其值设置为 `65534`（十进制）。
-4. 修改完成后，**重启计算机**使配置生效。
+   ```powershell
+   & 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe' --validate-config --console
+   $LASTEXITCODE
+   ```
 
-### **调整 Windows 注册表：缩短 TIME_WAIT 时间**
+然后重启MySQL服务。
 
-当数据库连接关闭后，系统会将其保留在 `TIME_WAIT` 状态一段时间（默认 240 秒），在此期间该端口不能被重用。缩短这个时间可以加快端口回收：
+## 5.**密码不正确**
 
-1. 同样在注册表路径 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters` 下。
-2. 新建一个 `DWORD (32位) 值`，命名为 `TcpTimedWaitDelay`。
-3. 将其值设置为 `30`（十进制，表示 30 秒，最小建议值为 30）。
-4. 修改完成后，同样需要**重启计算机**生效。
-
-4. **密码不正确**
-
-   ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\密码不正确.png)
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\密码不正确.png)
 
 **解决方法**：
 
@@ -235,3 +293,15 @@ Windows 系统默认分配的动态端口数量有限，高并发下容易耗尽
   2. 这会强制将 root 用户的认证方式改为更兼容的 `mysql_native_password`。
 
 ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\设置密码.jpg)
+
+## 6.输入密码不正确
+
+![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\密码错误.png)
+
+**解决方法**
+
+1. 选中对应数据库，右键 ——》编辑连接。
+
+2. 修改密码为你设置的密码，点击确定。
+
+   ![](D:\Project\Knowledge-Burger\Picture\数据库\Mysql\修改密码.png)

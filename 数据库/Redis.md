@@ -36,7 +36,7 @@ Redis 的安装访问地址：`https://github.com/ServiceStack/redis-windows/tre
 
 ![](D:\Project\Knowledge-Burger\Picture\C#\Redis\redis安装目录.png)
 
-###### 便捷方式
+## 便捷方式
 
 为了方便启动，我们在该目录下新建一个 startup.cmd 的文件，然后将以下内容写入文件：`redis-server redis.windows.conf1`这个命令其实就是在调用 redis-server.exe 命令来读取 redis.window.conf 的内容，我们双击刚才创建好的 startup.cmd 文件，就能成功的看到 Redis 启动：
 
@@ -48,7 +48,7 @@ Redis 的安装访问地址：`https://github.com/ServiceStack/redis-windows/tre
 
 ![](D:\Project\Knowledge-Burger\Picture\C#\Redis\redis-cli.png)
 
-###### 安装后的测试
+## 安装后的测试
 
 1.双击启动redis-cil 输入命令测试redis 的安装  `set key的名称 value` 会返回你ok 2.输入`get key的名称`就会返回你输入的信息，就证明你安装的redis没有问题
 
